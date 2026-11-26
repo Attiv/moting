@@ -5,7 +5,7 @@ let package = Package(
     name: "MotingKit",
     platforms: [.macOS("14.2")],
     products: [
-        .library(name: "MotingKit", targets: ["MotingCore", "MotingStorage", "MotingCapture", "MotingRecording", "MotingASR", "MotingPlayback", "MotingPipeline", "MotingDSP", "MotingSummary"]),
+        .library(name: "MotingKit", targets: ["MotingCore", "MotingStorage", "MotingCapture", "MotingRecording", "MotingASR", "MotingPlayback", "MotingPipeline", "MotingDSP", "MotingSummary", "MotingTranslation"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift", from: "7.0.0"),
@@ -13,6 +13,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "MotingCore"),
+        .target(name: "MotingTranslation", dependencies: ["MotingCore"]),
         .target(name: "MotingStorage", dependencies: ["MotingCore", .product(name: "GRDB", package: "GRDB.swift")]),
         // C 回调与严格并发检查冲突较多，采集层使用 Swift 5 语言模式
         .target(
@@ -47,6 +48,7 @@ let package = Package(
             linkerSettings: [.linkedLibrary("c++")]
         ),
         .testTarget(name: "MotingCoreTests", dependencies: ["MotingCore"]),
+        .testTarget(name: "MotingTranslationTests", dependencies: ["MotingTranslation"]),
         .testTarget(name: "MotingStorageTests", dependencies: ["MotingStorage"]),
         .testTarget(name: "MotingCaptureTests", dependencies: ["MotingCapture"], swiftSettings: [.swiftLanguageMode(.v5)]),
         .testTarget(name: "MotingRecordingTests", dependencies: ["MotingRecording"]),
@@ -54,6 +56,6 @@ let package = Package(
         .testTarget(name: "MotingPlaybackTests", dependencies: ["MotingPlayback", "MotingCapture", "MotingObjCSupport"]),
         .testTarget(name: "MotingDSPTests", dependencies: ["MotingDSP"]),
         .testTarget(name: "MotingSummaryTests", dependencies: ["MotingSummary"]),
-        .testTarget(name: "MotingASRTests", dependencies: ["MotingASR", "MotingCapture"], swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "MotingASRTests", dependencies: ["MotingASR", "MotingCapture", "MotingTranslation"], swiftSettings: [.swiftLanguageMode(.v5)]),
     ]
 )

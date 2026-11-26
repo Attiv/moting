@@ -10,10 +10,10 @@ final class FloatingPanelController {
     private var panel: NSPanel?
     private var cancellables: Set<AnyCancellable> = []
 
-    static let expandedSize = NSSize(width: 400, height: 320)
+    static let expandedSize = NSSize(width: 520, height: 440)
     /// 旧版默认尺寸太小，升级后第一次显示时把保存下来的小窗口放大到新默认一次
-    private static let enlargedOnceKey = "floatingPanel.enlargedToV2"
-    static let collapsedSize = NSSize(width: 400, height: 44)
+    private static let enlargedOnceKey = "floatingPanel.enlargedForTranslation"
+    static let collapsedSize = NSSize(width: 520, height: 44)
     /// 录音结束后显示精准转写进度时的高度（设计稿：紧凑卡片）
     static let processingHeight: CGFloat = 136
     /// 会后进度卡片的宽度：内容只有一行标题和一句说明，不跟字幕窗一样宽
@@ -74,6 +74,9 @@ final class FloatingPanelController {
         // 由录音状态触发时 state 还没赋值（@Published 先发后改），下一轮再按新状态修正一次
         DispatchQueue.main.async { [weak self] in self?.constrainToScreen(panel) }
         panel.orderFrontRegardless()
+        #if DEBUG
+        if DemoScene.isActive { panel.makeKeyAndOrderFront(nil) }
+        #endif
     }
 
     func hide() {
@@ -82,7 +85,7 @@ final class FloatingPanelController {
 
     private func makePanel() -> NSPanel {
         let size = ui.collapsed ? Self.collapsedSize : Self.expandedSize
-        let panel = NSPanel(contentRect: NSRect(origin: .zero, size: size),
+        let panel = SubtitlePanel(contentRect: NSRect(origin: .zero, size: size),
                             styleMask: [.nonactivatingPanel, .titled, .fullSizeContentView, .resizable],
                             backing: .buffered, defer: false)
         panel.titleVisibility = .hidden
@@ -92,7 +95,7 @@ final class FloatingPanelController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         panel.isFloatingPanel = true
         panel.hidesOnDeactivate = false
-        panel.becomesKeyOnlyIfNeeded = true
+        panel.becomesKeyOnlyIfNeeded = false
         panel.isMovableByWindowBackground = true
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -106,7 +109,7 @@ final class FloatingPanelController {
         if DemoScene.isActive { panel.sharingType = .readOnly }
         #endif
         #endif
-        panel.minSize = NSSize(width: 240, height: 40)
+        panel.minSize = NSSize(width: 360, height: 44)
         panel.maxSize = Self.maxSize
         panel.alphaValue = ui.opacity
         let host = NSHostingView(rootView: FloatingPanelView(recorder: recorder, live: recorder.live, processing: recorder.processing, ui: ui))
@@ -127,6 +130,7 @@ final class FloatingPanelController {
     private func resize(collapsed: Bool, recording: Bool? = nil) {
         let isRecording = recording ?? self.isRecording
         guard let panel else { return }
+        panel.minSize = NSSize(width: 360, height: collapsed ? 44 : isRecording ? 300 : 120)
         var frame = panel.frame
         let height = collapsed ? Self.collapsedSize.height : (isRecording ? Self.expandedSize.height : Self.processingHeight)
         let top = frame.maxY, right = frame.maxX
@@ -156,6 +160,7 @@ final class FloatingPanelController {
 
     /// 修正超出大小范围或跑出屏幕的窗口（包括之前保存下来的异常尺寸）
     private func constrainToScreen(_ panel: NSPanel) {
+        panel.minSize = NSSize(width: 360, height: ui.collapsed ? 44 : isRecording ? 300 : 120)
         var frame = panel.frame
         let base = ui.collapsed ? Self.collapsedSize : Self.expandedSize
         if ui.collapsed {

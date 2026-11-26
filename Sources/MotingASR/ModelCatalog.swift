@@ -82,6 +82,22 @@ public struct StreamingModel: Identifiable, Sendable, Equatable, DownloadableMod
 
 /// 实时识别候选模型（只收录 int8 版本）。sha256 / size 取自 HuggingFace API
 public enum ModelCatalog {
+    public static let englishZipformer = StreamingModel(
+        id: "zipformer-en-int8-2023-06-26",
+        displayName: L("英文 Zipformer（低延迟）"),
+        repo: "csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26",
+        kind: .transducer,
+        files: [
+            ModelFile(name: "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx", sha256: "563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1", size: 71_083_163),
+            ModelFile(name: "decoder-epoch-99-avg-1-chunk-16-left-128.onnx", sha256: "7bf787f90b194b307e5a4ad6a34fadb4e748304c35f78a8d66358a05b13ee6ef", size: 2_092_621),
+            ModelFile(name: "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx", sha256: "d944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297", size: 259_335),
+            ModelFile(name: "tokens.txt", sha256: "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb", size: 5_048),
+        ],
+        roles: ["encoder": "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+                "decoder": "decoder-epoch-99-avg-1-chunk-16-left-128.onnx",
+                "joiner": "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx", "tokens": "tokens.txt"]
+    )
+
     public static let bilingualZipformer = StreamingModel(
         id: "zipformer-bilingual-zh-en-2023-02-20",
         displayName: L("中英双语 Zipformer（2023）"),
@@ -127,7 +143,7 @@ public enum ModelCatalog {
         benchmark: Benchmark(cer: 14.02, minutesPerHour: nil)
     )
 
-    public static let all: [StreamingModel] = [bilingualZipformer, chineseZipformer2025, bilingualParaformer]
+    public static let all: [StreamingModel] = [englishZipformer, bilingualZipformer, chineseZipformer2025, bilingualParaformer]
 
     /// 默认模型：2026-10-30 三模型对比后由用户选定（中英文都较好、内存最省）
     public static var `default`: StreamingModel { bilingualParaformer }

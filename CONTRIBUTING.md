@@ -25,6 +25,13 @@ xcodebuild -project App/Moting.xcodeproj -scheme Moting \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
+字幕窗焦点与退出快捷键的回归检查不使用真实录音，也不会退出其他应用。在可使用 AppKit 窗口的 macOS 会话中运行：
+
+```sh
+swiftc App/Moting/SubtitlePanel.swift Scripts/check-subtitle-panel.swift -o /tmp/moting-panel-check
+/tmp/moting-panel-check
+```
+
 [CI](.github/workflows/ci.yml) 在 Apple Silicon macOS runner 上执行默认测试，并编译 Debug 和 Release 应用目标。工作流只使用合成测试数据和空签名配置，不需要开发者证书、API Key 或真实会议数据。
 
 真实设备、网络和数据集测试默认关闭。以下变量按需启用，运行前先阅读对应测试文件，确认所需模型、数据目录及权限：
@@ -36,6 +43,7 @@ xcodebuild -project App/Moting.xcodeproj -scheme Moting \
 | `MOTING_NET_IT=1` | 模型联网下载测试；可用 `MOTING_NET_MODELS` 指定模型 |
 | `MOTING_HOTWORD_IT=1` | 热词编码集成测试 |
 | `MOTING_ASR_BENCH=1` | 模型对比基准测试 |
+| `MOTING_OLLAMA_IT=1` | 在临时端口启动、探测、停止真实 Ollama，不下载或加载模型 |
 | `MOTING_AEC_DIR` | 指向本机回声测试数据目录 |
 | `MOTING_BENCH_DIR` | 指向本机会议基准数据目录 |
 

@@ -60,6 +60,7 @@ struct MainWindow: View {
             }
         }
         .frame(minWidth: 860, minHeight: 560)
+        .tint(Theme.accent)
         // 设计稿里工具栏和内容连成一片，不要分隔线
         .toolbarBackground(.hidden, for: .windowToolbar)
         // 标题留空而不是移除：移除后工具栏按钮会挤到左边
@@ -144,7 +145,7 @@ struct MainWindow: View {
                             .onTapGesture { click(m.id) }
                             .listRowBackground(
                                 RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
-                                    .fill(on ? Color.accentColor.opacity(0.2) : .clear)
+                                    .fill(on ? Color.accentColor.opacity(0.12) : .clear)
                                     .padding(.horizontal, 8)
                             )
                             .contextMenu { rowMenu(m) }
@@ -352,9 +353,9 @@ struct MeetingRow: View {
     @State private var peopleCount = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 6) {
-                Text(meeting.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                Text(meeting.title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
                 Spacer(minLength: 4)
                 tag
             }
@@ -368,7 +369,7 @@ struct MeetingRow: View {
             MiniTimeline(colors: timeline.isEmpty ? Array(repeating: nil, count: 60) : timeline)
                 .padding(.top, 3)
         }
-        .padding(.vertical, 5)
+        .padding(.vertical, 10)
         .task(id: "\(meeting.id)-\(meeting.status.rawValue)") { loadTimeline() }
     }
 

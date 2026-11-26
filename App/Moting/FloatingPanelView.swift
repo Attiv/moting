@@ -32,7 +32,11 @@ struct FloatingPanelView: View {
             }
         }
         .hudPanel(radius: ui.collapsed ? Theme.Radius.panelCollapsed : Theme.Radius.panel)
-        .contextMenu { opacityMenu }
+        .contextMenu {
+            opacityMenu
+            Divider()
+            Button("退出 Moting") { NSApp.terminate(nil) }
+        }
         // 面板带隐藏的标题栏，不忽略安全区内容会被往下挤、底部被裁掉
         .ignoresSafeArea()
     }
@@ -64,6 +68,7 @@ struct FloatingPanelView: View {
                     Text("\(Int(p * 100))%").monospacedDigit().foregroundStyle(.white.opacity(0.75))
                 }
                 IconButton(symbol: "xmark", help: L("关闭（转写在后台继续）")) { processing.dismissLastRecorded() }
+                quitButton
             }
             .font(.system(size: 13))
             .padding(.leading, 14).padding(.trailing, ui.collapsed ? 9 : 10).padding(.top, ui.collapsed ? 0 : 10)
@@ -124,6 +129,7 @@ struct FloatingPanelView: View {
         } else {
             VStack(spacing: 0) {
                 header
+                TranslationControls(translation: live.translation)
                 subtitles
                 actions
             }
@@ -134,20 +140,26 @@ struct FloatingPanelView: View {
         Circle().fill(recorder.state == .paused ? Color(nsColor: .systemOrange) : Theme.record).frame(width: 8, height: 8)
     }
 
-    /// 展开态头部：红点、计时、两路电平、收起
+    private var quitButton: some View {
+        IconButton(symbol: "power", help: L("退出 Moting")) { NSApp.terminate(nil) }
+    }
+
+    /// 展开态头部：红点、计时、两路电平、收起、退出
     private var header: some View {
         HStack(spacing: 9) {
             recDot
-            Text(recorder.elapsed.clockText).font(.system(size: 13, weight: .semibold)).monospacedDigit()
+            Text("Moting").font(.system(size: 14, weight: .semibold))
+            Text(recorder.elapsed.clockText).font(.system(size: 11, weight: .medium)).monospacedDigit().foregroundStyle(.white.opacity(0.65))
             if recorder.state == .paused {
                 Text("已暂停").font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
             }
             LevelPair(meter: recorder.meter, micColor: Self.micColor, systemColor: Self.systemColor)
             Spacer(minLength: 4)
             IconButton(symbol: "minus", help: L("收起")) { ui.collapsed = true }
+            quitButton
         }
-        .padding(.leading, 14).padding(.trailing, 10)
-        .padding(.top, 10).padding(.bottom, 6)
+        .padding(.leading, 18).padding(.trailing, 12)
+        .padding(.top, 14).padding(.bottom, 12)
     }
 
     /// 收起后的胶囊：红点、计时、最新一句、停止；点文字展开
@@ -168,7 +180,7 @@ struct FloatingPanelView: View {
                         .foregroundStyle(line.channel == .mic ? Self.micColor : Self.systemColor)
                         .fixedSize()
                     // 只截断正文开头，保留最新的字
-                    Text(line.text).font(.system(size: 13)).lineLimit(1).truncationMode(.head)
+                    CollapsedCaption(line: line, translation: live.translation)
                 } else {
                     Text(recorder.state == .paused ? L("已暂停") : L("录音中")).font(.system(size: 13)).foregroundStyle(.white.opacity(0.6))
                 }
@@ -181,6 +193,7 @@ struct FloatingPanelView: View {
                 .buttonStyle(AppButtonStyle(kind: .record, iconOnly: true))
             .disabled(recorder.isStopping)
             .help("结束录音")
+            quitButton
         }
         .padding(.leading, 14).padding(.trailing, 9)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -214,7 +227,7 @@ struct FloatingPanelView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 20)
         .padding(.top, 2)
     }
 
@@ -225,21 +238,29 @@ struct FloatingPanelView: View {
                 .font(.system(size: 12)).foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ScrollViewReader { proxy in
+            GeometryReader { viewport in
+              ScrollViewReader { proxy in
                 ZStack(alignment: .bottom) {
                     ScrollView(.vertical) {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(Array(live.lines.enumerated()), id: \.element.id) { i, line in
-                                CaptionLine(line: line, showsSpeaker: i == 0 || live.lines[i - 1].channel != line.channel, isFirst: i == 0)
+                                TranslatedCaptionLine(line: line, showsSpeaker: i == 0 || live.lines[i - 1].channel != line.channel,
+                                                      isFirst: i == 0, translation: live.translation)
                                     .id(line.id)
                             }
-                            // 底部哨兵：看得见说明停在最新处，新字幕来了就跟着滚；往上翻看时不打扰
                             Color.clear.frame(height: 6).id(Self.bottomID)
-                                .onAppear { following = true }
-                                .onDisappear { following = false }
+                                .background(GeometryReader { geometry in
+                                    Color.clear.preference(key: CaptionBottom.self,
+                                                           value: geometry.frame(in: .named("captionViewport")).maxY)
+                                })
                         }
                         // 顶部留出淡出带的高度：翻到最上面时第一行不被遮
                         .padding(.top, Self.fadeHeight)
+                    }
+                    .coordinateSpace(name: "captionViewport")
+                    .onPreferenceChange(CaptionBottom.self) { bottom in
+                        let atBottom = bottom <= viewport.size.height + 24
+                        if following != atBottom { following = atBottom }
                     }
                     // 上下都淡出，字幕不会被标题栏和按钮生硬切断
                     .mask(VStack(spacing: 0) {
@@ -251,6 +272,11 @@ struct FloatingPanelView: View {
                     .onAppear { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
                     .onChange(of: live.lines) { _, _ in
                         if following { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
+                    }
+                    .onReceive(live.translation.objectWillChange) { _ in
+                        guard following else { return }
+                        // 字幕高度要等这轮布局完成；在布局回调里同步切换跟随状态会来回触发重排。
+                        DispatchQueue.main.async { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
                     }
                     if !following {
                         Button {
@@ -267,6 +293,7 @@ struct FloatingPanelView: View {
                         .transition(.opacity)
                     }
                 }
+              }
             }
         }
     }
@@ -297,8 +324,9 @@ struct FloatingPanelView: View {
             .buttonStyle(AppButtonStyle(kind: .record))
             .disabled(recorder.isStopping)
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 8).padding(.bottom, 12)
+        .padding(.horizontal, 18)
+        .padding(.top, 12).padding(.bottom, 16)
+        .background(.white.opacity(0.025))
     }
 
     @ViewBuilder
@@ -314,27 +342,9 @@ struct FloatingPanelView: View {
     }
 }
 
-/// 一行字幕：说话人变了才显示名字，同一个人连着说就只是接着的段落；还没定稿的字偏暗
-private struct CaptionLine: View {
-    let line: SubtitleLine
-    let showsSpeaker: Bool
-    let isFirst: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if showsSpeaker {
-                Text(line.channel == .mic ? L("我") : L("对方"))
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(line.channel == .mic ? FloatingPanelView.micColor : FloatingPanelView.systemColor)
-            }
-            Text(line.text)
-                .font(.system(size: 15))
-                .lineSpacing(3)
-                .foregroundStyle(line.isFinal ? Color.white.opacity(0.95) : Color.white.opacity(0.5))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, isFirst ? 0 : showsSpeaker ? 10 : 3)
-    }
+private struct CaptionBottom: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 /// 两路电平；单独观察 LevelMeter，每秒十几次的刷新只重绘这里

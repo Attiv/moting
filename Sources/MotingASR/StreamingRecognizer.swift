@@ -29,7 +29,7 @@ public enum RecognizerError: Error {
 public final class SherpaRecognizer: StreamingRecognizing {
     fileprivate let handle: OpaquePointer
 
-    public init(model: StreamingModel, directory: URL, numThreads: Int = 2) throws {
+    public init(model: StreamingModel, directory: URL, numThreads: Int = 2, lowLatency: Bool = false) throws {
         func path(_ role: String) throws -> String {
             guard let name = model.roles[role] else { return "" }
             let p = directory.appendingPathComponent(name).path
@@ -64,8 +64,8 @@ public final class SherpaRecognizer: StreamingRecognizing {
         config.decoding_method = c("greedy_search")
         config.enable_endpoint = 1
         config.rule1_min_trailing_silence = 2.4
-        config.rule2_min_trailing_silence = 1.2
-        config.rule3_min_utterance_length = 20
+        config.rule2_min_trailing_silence = lowLatency ? 0.4 : 1.2
+        config.rule3_min_utterance_length = lowLatency ? 8 : 20
 
         guard let h = SherpaOnnxCreateOnlineRecognizer(&config) else { throw RecognizerError.createFailed }
         handle = h

@@ -29,6 +29,8 @@ struct SettingsRoot: View {
     private let items: [Item] = [
         Item(id: "general", title: L("通用"), symbol: "gearshape.fill", color: .systemGray),
         Item(id: "models", title: L("识别模型"), symbol: "waveform", color: .systemBlue),
+        Item(id: "translation", title: L("实时翻译"), symbol: "translate", color: .systemBlue),
+        Item(id: "ollama", title: "Ollama", symbol: "terminal", color: .systemTeal),
         Item(id: "summary", title: L("AI 纪要"), symbol: "sparkles", color: .systemPurple),
         Item(id: "voice", title: L("热词与声纹"), symbol: "person.wave.2.fill", color: .systemOrange),
         Item(id: "storage", title: L("存储"), symbol: "internaldrive.fill", color: .systemGreen),
@@ -42,6 +44,8 @@ struct SettingsRoot: View {
                 Group {
                     switch pane {
                     case "models": ModelsPane(live: live, env: env, downloads: downloads)
+                    case "translation": TranslationPane(translation: live.translation, live: live)
+                    case "ollama": OllamaPane(service: env.ollama, translation: live.translation)
                     case "summary": SummaryPane(model: processing.summary)
                     case "voice": VoicePane(env: env, downloads: downloads)
                     case "storage": StoragePane(env: env, live: live)
@@ -56,9 +60,10 @@ struct SettingsRoot: View {
             }
         }
         // 标题栏并入内容区后窗口会高出一截，高度随窗口撑满
-        .frame(width: 800)
+        .frame(minWidth: 840, idealWidth: 880)
         .frame(minHeight: 620, maxHeight: .infinity)
         .background(Theme.settingsCanvas)
+        .tint(Theme.accent)
         // 打开或切页时不要自动选中第一个输入框，模型名、API Key 容易被误改
         .onAppear(perform: clearFocus)
         .onChange(of: pane) { _, _ in clearFocus() }
@@ -79,9 +84,9 @@ struct SettingsRoot: View {
                     HStack(spacing: 9) {
                         Image(systemName: item.symbol)
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(on ? Theme.accent : Color.secondary)
                             .frame(width: 22, height: 22)
-                            .background(Color(nsColor: item.color), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
+                            .background(on ? Theme.accent.opacity(0.1) : Color.clear, in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
                         Text(item.title).font(.system(size: 13, weight: on ? .semibold : .regular))
                         Spacer(minLength: 0)
                     }
@@ -97,7 +102,7 @@ struct SettingsRoot: View {
         .padding(.horizontal, 10)
         .padding(.top, 52)
         .padding(.bottom, 10)
-        .frame(width: 220)
+        .frame(width: 230)
         .frame(maxHeight: .infinity)
         .background(Theme.settingsSidebar)
         .overlay(alignment: .trailing) { Divider() }

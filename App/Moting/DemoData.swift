@@ -132,9 +132,18 @@ enum DemoScene {
         guard let name else { return }
         DispatchQueue.main.async {
             switch name {
-            case "recording", "paused":
+            case "recording", "paused", "translation":
                 recorder.showDemoRecording(paused: name == "paused")
-                recorder.live.showDemoLines(demoLines)
+                let lines = name == "translation" ? translationLines : demoLines
+                recorder.live.showDemoLines(lines)
+                if name == "translation" {
+                    for line in lines where line.channel == .system {
+                        recorder.live.translation.submit(id: line.id, text: line.text, isFinal: line.isFinal)
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                        NotificationCenter.default.post(name: FloatingPanelController.showRequest, object: nil)
+                    }
+                }
                 recorder.showDemoDisk()
             case "processing":
                 // 走真实流程：录音结束后悬浮窗才缩成进度卡片
@@ -165,6 +174,12 @@ enum DemoScene {
         ("但是退款相关的工单多了差不多三成，主要集中在分期这个入口。", .system, true),
         ("所以问题不在流程长，是默认值和文案不清楚？", .mic, true),
         ("我倾向这么判断，确认页的金额字号也太", .system, false),
+    ].map { SubtitleLine(id: UUID(), channel: $0.1, text: $0.0, isFinal: $0.2) }
+
+    private static let translationLines: [SubtitleLine] = [
+        ("Let's move the launch to Monday so the team can monitor the rollout.", AudioChannel.system, true),
+        ("好的，我会确认回滚方案。", .mic, true),
+        ("Please keep the rollback switch ready and share the updated timeline.", .system, true),
     ].map { SubtitleLine(id: UUID(), channel: $0.1, text: $0.0, isFinal: $0.2) }
 }
 #endif

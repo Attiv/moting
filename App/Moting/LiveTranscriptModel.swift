@@ -2,6 +2,7 @@ import Foundation
 import MotingASR
 import MotingCore
 import MotingStorage
+import MotingTranslation
 
 /// 跨线程传递识别器（加载后只读）
 final class RecognizerBox: @unchecked Sendable {
@@ -35,6 +36,7 @@ final class LiveTranscriptModel: ObservableObject {
     }
 
     @Published private(set) var lines: [SubtitleLine] = []
+    let translation: LiveTranslation
     #if DEBUG
     func showDemoLines(_ demo: [SubtitleLine]) {
         lines = demo
@@ -62,10 +64,17 @@ final class LiveTranscriptModel: ObservableObject {
     private var buffer = SubtitleBuffer()
     /// 当前正在录音的会议；模型晚于录音就绪时据此补接转写器（startSample 是绝对位置，时间戳仍正确）
     private var activeMeetingID: UUID?
+    private var displayedMeetingID: UUID?
     private static let selectedKey = "asr.selectedModel"
 
     init(env: AppEnvironment?) {
         self.env = env
+        let settings = UserDefaults.standard.data(forKey: "translation.settings")
+            .flatMap { try? JSONDecoder().decode(TranslationSettings.self, from: $0) } ?? TranslationSettings()
+        translation = LiveTranslation(settings: settings)
+        translation.onSettingsChange = { settings in
+            if let data = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(data, forKey: "translation.settings") }
+        }
         selectedModelID = UserDefaults.standard.string(forKey: Self.selectedKey) ?? ModelCatalog.default.id
         refreshState()
         preload()
@@ -88,9 +97,11 @@ final class LiveTranscriptModel: ObservableObject {
     /// 开始录音后调用：模型就绪则为本场会议建草稿版本并开始转写；
     /// 否则先只录音，模型就绪（加载完或下载完）后再补接
     func begin(meetingID: UUID) {
+        translation.reset()
         buffer = SubtitleBuffer()
         lines = []
         activeMeetingID = meetingID
+        displayedMeetingID = meetingID
         attachIfPossible()
         if feeder.value == nil {
             waitingToAttach = true
@@ -108,7 +119,10 @@ final class LiveTranscriptModel: ObservableObject {
             let transcripts = env.transcripts
             feeder.value = LiveTranscriber(recognizer: box.recognizer, versionID: versionID) { [weak self] event in
                 if case .final(_, let segment) = event { try? transcripts.append(segment) }
-                Task { @MainActor in self?.apply(event) }
+                Task { @MainActor in
+                    guard self?.displayedMeetingID == meetingID else { return }
+                    self?.apply(event)
+                }
             }
             waitingToAttach = false
         } catch {
@@ -190,10 +204,11 @@ final class LiveTranscriptModel: ObservableObject {
         guard let env, isInstalled(selectedModel), recognizer?.modelID != selectedModelID else { return }
         let m = selectedModel
         let dir = env.modelStore.directory(for: m)
+        let lowLatency = translation.settings.enabled
         modelState = .loading
         Task.detached {
             do {
-                let box = RecognizerBox(modelID: m.id, recognizer: try SherpaRecognizer(model: m, directory: dir))
+                let box = RecognizerBox(modelID: m.id, recognizer: try SherpaRecognizer(model: m, directory: dir, lowLatency: lowLatency))
                 await MainActor.run { [weak self] in
                     guard let self, m.id == self.selectedModelID else { return }
                     self.recognizer = box
@@ -211,5 +226,10 @@ final class LiveTranscriptModel: ObservableObject {
     private func apply(_ event: TranscriptEvent) {
         buffer.apply(event)
         lines = buffer.lines
+        switch event {
+        case .partial(let line), .final(let line, _):
+            if line.channel == .system { translation.submit(id: line.id, text: line.text, isFinal: line.isFinal) }
+        case .retract(let id): translation.remove(id)
+        }
     }
 }

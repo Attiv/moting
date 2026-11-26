@@ -99,8 +99,8 @@ struct DetailView: View {
                 processingBanner
             }
             .padding(.horizontal, 32)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 22)
             Rectangle().fill(Theme.hairline).frame(height: 0.5)
             GeometryReader { geo in
                 if geo.size.width >= Self.sideBySideWidth {

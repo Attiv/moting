@@ -2546,7 +2546,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Downloading speech model… %lld%%"
+            "value": "Downloading recognition model… %lld%%"
           }
         }
       }
@@ -4107,6 +4107,786 @@
           "stringUnit": {
             "state": "translated",
             "value": "(No transcript for this period)"
+          }
+        }
+      }
+    },
+    "Ollama 模型名称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama model name"
+          }
+        }
+      }
+    },
+    "http://127.0.0.1:11434": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "http://127.0.0.1:11434"
+          }
+        }
+      }
+    },
+    "中文": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chinese"
+          }
+        }
+      }
+    },
+    "会议识别": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition"
+          }
+        }
+      }
+    },
+    "例如：rollout = 灰度发布；Acme 保留英文": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example: rollout = 灰度发布; keep Acme in English"
+          }
+        }
+      }
+    },
+    "先启动 Ollama，再在终端下载模型：": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Ollama, then download the model in Terminal:"
+          }
+        }
+      }
+    },
+    "切换中文与双语字幕": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch between Chinese and bilingual captions"
+          }
+        }
+      }
+    },
+    "双语": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilingual"
+          }
+        }
+      }
+    },
+    "同时显示英文原文": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the English original"
+          }
+        }
+      }
+    },
+    "复制下载命令": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy download command"
+          }
+        }
+      }
+    },
+    "实时翻译": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live translation"
+          }
+        }
+      }
+    },
+    "实时识别模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live recognition model"
+          }
+        }
+      }
+    },
+    "对方说英文，你看中文字幕。语音识别和翻译都在这台 Mac 上完成。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read Chinese captions while others speak English. Recognition and translation run on this Mac."
+          }
+        }
+      }
+    },
+    "将对方的英文翻译成中文": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate the other side from English to Chinese"
+          }
+        }
+      }
+    },
+    "尚未安装翻译模型，请先在 Ollama 下载设置中的模型。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The translation model is not installed. Download the configured model in Ollama."
+          }
+        }
+      }
+    },
+    "推荐 Hy-MT3-1.8B Q8_0。翻译服务只接受本机地址，与 AI 纪要配置相互独立。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended: Hy-MT3-1.8B Q8_0. Translation uses a local address, independently of AI meeting notes."
+          }
+        }
+      }
+    },
+    "无法连接本机 Ollama，请启动服务后重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot connect to local Ollama. Start the service and retry."
+          }
+        }
+      }
+    },
+    "本机翻译服务": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local translation service"
+          }
+        }
+      }
+    },
+    "术语约定": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminology"
+          }
+        }
+      }
+    },
+    "正在本机翻译": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translating on this Mac"
+          }
+        }
+      }
+    },
+    "等待英文发言": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for English speech"
+          }
+        }
+      }
+    },
+    "翻译中": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translating"
+          }
+        }
+      }
+    },
+    "翻译服务返回了无效数据，请检查服务地址。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The translation service returned invalid data. Check its address."
+          }
+        }
+      }
+    },
+    "翻译服务返回错误（%lld），请检查 Ollama 后重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translation service error (%lld). Check Ollama and retry."
+          }
+        }
+      }
+    },
+    "翻译模型没有返回文字，请重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The translation model returned no text. Please retry."
+          }
+        }
+      }
+    },
+    "翻译设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translation settings"
+          }
+        }
+      }
+    },
+    "英文 → 中文": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English → Chinese"
+          }
+        }
+      }
+    },
+    "试译": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try translation"
+          }
+        }
+      }
+    },
+    "说话时持续翻译，停顿后校正。译文仍在生成时会显示状态，遇到错误始终保留原文。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translations update while someone speaks and are corrected after pauses. Progress is visible, and the original remains available if translation fails."
+          }
+        }
+      }
+    },
+    "请填写本机 Ollama 地址和翻译模型名称。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a local Ollama address and translation model name."
+          }
+        }
+      }
+    },
+    "首次加载模型比后续翻译慢；会议前可先用一段英文试译。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first model load takes longer. Try a translation before your meeting."
+          }
+        }
+      }
+    },
+    "英文 Zipformer（低延迟）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English Zipformer (low latency)"
+          }
+        }
+      }
+    },
+    "英文会议推荐英文 Zipformer；中英混说可用 Paraformer。英文专用模型不会识别中文，翻译准确度也取决于识别原文。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use English Zipformer for English meetings or Paraformer for mixed speech. The English-only model does not recognize Chinese. Translation also depends on transcription accuracy."
+          }
+        }
+      }
+    },
+    "下载识别模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download recognition model"
+          }
+        }
+      }
+    },
+    "Ollama 命令指南": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama command guide"
+          }
+        }
+      }
+    },
+    "Ollama 官方命令说明": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official Ollama CLI documentation"
+          }
+        }
+      }
+    },
+    "Ollama 尚未停止。请稍后重试；不会强制结束进程。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama has not stopped yet. Try again shortly; Moting will not force-quit the process."
+          }
+        }
+      }
+    },
+    "Ollama 已退出。请在终端运行启动命令，检查安装或端口冲突。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama exited. Run the start command in Terminal to check the installation or a port conflict."
+          }
+        }
+      }
+    },
+    "Ollama 未运行": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama is not running"
+          }
+        }
+      }
+    },
+    "下列命令只会被复制，不会在 App 内执行。命令使用当前服务地址及“实时翻译”中的模型名称；服务运行不代表模型已加载。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These commands are copied, not executed in the app. They use the current server address and the model from Live Translation. A running server does not mean a model is loaded."
+          }
+        }
+      }
+    },
+    "下载 Ollama": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Ollama"
+          }
+        }
+      }
+    },
+    "下载翻译模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download the translation model"
+          }
+        }
+      }
+    },
+    "不会自动启动或安装 Ollama。关闭设置不会停止服务；退出 Moting 时仅停止由 Moting 启动的服务。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama is never installed or started automatically. Closing Settings leaves it running; quitting Moting stops only the server Moting started."
+          }
+        }
+      }
+    },
+    "仅支持在无路径前缀的本机 HTTP 地址启动 Ollama。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting Ollama requires a local HTTP address without a path prefix."
+          }
+        }
+      }
+    },
+    "停止 Ollama 服务？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the Ollama server?"
+          }
+        }
+      }
+    },
+    "停止服务": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop server"
+          }
+        }
+      }
+    },
+    "刷新状态": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh status"
+          }
+        }
+      }
+    },
+    "卸载模型内存": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unload the model from memory"
+          }
+        }
+      }
+    },
+    "启动 Ollama": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Ollama"
+          }
+        }
+      }
+    },
+    "启动 Ollama 失败：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not start Ollama: %@"
+          }
+        }
+      }
+    },
+    "启动服务": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the server"
+          }
+        }
+      }
+    },
+    "在终端前台运行。回到同一终端按 Control+C，停止整个服务。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs in the foreground in Terminal. Press Control+C in that terminal to stop the entire server."
+          }
+        }
+      }
+    },
+    "复制命令": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy command"
+          }
+        }
+      }
+    },
+    "外部服务怎么停止？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do I stop an external server?"
+          }
+        }
+      }
+    },
+    "尚未检查": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not checked yet"
+          }
+        }
+      }
+    },
+    "手动运行翻译模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run the translation model manually"
+          }
+        }
+      }
+    },
+    "服务启动超时。可刷新状态，或停止后在终端检查启动错误。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server took too long to start. Refresh its status, or stop it and check startup errors in Terminal."
+          }
+        }
+      }
+    },
+    "服务地址和翻译模型可在“实时翻译”中调整。启动服务后，可在该页点击“试译”加载模型。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set the server address and model in Live Translation. After starting the server, use Test Translation there to load the model."
+          }
+        }
+      }
+    },
+    "服务进程仍在运行，但无法连接。请刷新状态或停止后重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server process is running but cannot be reached. Refresh its status, or stop it and try again."
+          }
+        }
+      }
+    },
+    "服务需要检查": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the server"
+          }
+        }
+      }
+    },
+    "未找到 Ollama。请先安装 Ollama，重新打开 Moting 后重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama was not found. Install Ollama, reopen Moting, and try again."
+          }
+        }
+      }
+    },
+    "查看已下载模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List downloaded models"
+          }
+        }
+      }
+    },
+    "查看已加载模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List loaded models"
+          }
+        }
+      }
+    },
+    "查看当前加载到内存中的模型和占用情况。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the models currently loaded into memory and their memory usage."
+          }
+        }
+      }
+    },
+    "查看磁盘上的模型，不代表模型正在占用内存。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lists models stored on disk; this does not mean they are loaded into memory."
+          }
+        }
+      }
+    },
+    "检测到已运行的外部服务。Moting 不会接管或停止它；退出方法见下方命令指南。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An external server is already running. Moting will not take ownership or stop it. See the command guide below for how to quit it."
+          }
+        }
+      }
+    },
+    "正在停止 Ollama…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopping Ollama…"
+          }
+        }
+      }
+    },
+    "正在启动 Ollama…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting Ollama…"
+          }
+        }
+      }
+    },
+    "管理本机翻译服务，或复制命令到终端使用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage the local translation server, or copy commands for Terminal."
+          }
+        }
+      }
+    },
+    "终端启动：回到运行 ollama serve 的窗口按 Control+C。桌面版：从 Ollama 菜单栏选择退出。Homebrew 后台服务：仅在用 brew services 启动时，运行下面的命令。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal: press Control+C in the window running ollama serve. Desktop app: quit from the Ollama menu bar icon. Homebrew: use the command below only if you started Ollama with brew services."
+          }
+        }
+      }
+    },
+    "运行中 · Moting 管理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running · managed by Moting"
+          }
+        }
+      }
+    },
+    "运行中 · 外部服务": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running · external server"
+          }
+        }
+      }
+    },
+    "这会中断使用该服务的翻译和其他请求。录音及语音识别继续，模型文件不会删除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This interrupts translation and other requests using this server. Recording and speech recognition continue. Model files are not deleted."
+          }
+        }
+      }
+    },
+    "进入终端交互。输入 /bye 结束聊天，不等于停止 Ollama 服务。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts an interactive terminal chat. Enter /bye to leave the chat; the Ollama server keeps running."
+          }
+        }
+      }
+    },
+    "释放模型内存，不删除模型文件，也不关闭服务。下一次请求会重新加载。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frees model memory without deleting files or stopping the server. The next request will load it again."
+          }
+        }
+      }
+    },
+    "首次使用前下载模型文件。需要联网，不会自动开始翻译。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads the model files before first use. Requires an internet connection and does not start translation."
+          }
+        }
+      }
+    },
+    "管理 Ollama 与命令": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama & commands"
+          }
+        }
+      }
+    },
+    "此地址不支持生成命令。请在“实时翻译”中使用无路径前缀的本机 HTTP 地址。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commands are unavailable for this address. Set a local HTTP address without a path prefix in Live Translation."
           }
         }
       }

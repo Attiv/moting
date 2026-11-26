@@ -51,8 +51,9 @@ struct MenuBarContent: View {
                     openSettings()
                     NSApp.activate(ignoringOtherApps: true)
                 }
-                menuRow(L("退出 Moting")) { NSApp.terminate(nil) }
             }
+            menuRow(L("退出 Moting")) { NSApp.terminate(nil) }
+                .keyboardShortcut("q", modifiers: .command)
         }
         .padding(10)
         .frame(width: 280)

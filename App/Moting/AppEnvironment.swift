@@ -1,9 +1,11 @@
+import AppKit
 import Foundation
 import MotingASR
 import MotingCore
 import MotingPipeline
 import MotingRecording
 import MotingStorage
+import MotingTranslation
 
 /// 录音状态，供后台调度器读取（录音时会后处理让路）
 final class RecordingFlag: @unchecked Sendable {
@@ -24,6 +26,7 @@ final class AppEnvironment: ObservableObject {
     let speakers: SpeakerRepository
     let summaries: SummaryRepository
     let modelStore: ModelStore
+    let ollama = OllamaService()
     let recordingFlag = RecordingFlag()
     let pipeline: PipelineRunner
 
@@ -43,6 +46,11 @@ final class AppEnvironment: ObservableObject {
         pipeline = PipelineRunner(jobs: jobs, meetings: repository,
                                   steps: DefaultStepRunner(paths: paths, transcripts: transcripts, store: modelStore, speakers: speakers),
                                   power: SystemPowerSource(), isRecording: { flag.isRecording })
+        let ollama = self.ollama
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification,
+                                               object: nil, queue: .main) { [weak ollama] _ in
+            MainActor.assumeIsolated { ollama?.shutdown() }
+        }
     }
 
     /// 打开数据库，把上次崩溃遗留的"录音中"会议与"处理中"任务收尾

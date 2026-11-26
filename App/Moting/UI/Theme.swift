@@ -4,6 +4,9 @@ import SwiftUI
 
 /// 配色、字体和圆角
 enum Theme {
+    static let accent = Color(light: 0x2864D7, dark: 0x8BB8FF)
+    static let captionAccent = Color(hex: 0xA5C9FF)
+    static let warning = Color(light: 0x9C4F00, dark: 0xFFBF69)
     // 中性灰打底，彩色只用系统色：和 macOS 原生 app 一致，自动适配深浅模式和高对比度设置
     static let me = Color(nsColor: .systemBlue)
     static let them = Color(nsColor: .systemOrange)
@@ -25,15 +28,15 @@ enum Theme {
     }
 
     /// 主窗口底色：内容区是阅读的纸面，侧栏和底部播放条退后一层
-    static let canvas = Color(light: 0xFFFFFF, dark: 0x131315)
-    static let chrome = Color(light: 0xF5F5F7, dark: 0x1C1C1E)
+    static let canvas = Color(light: 0xFCFDFE, dark: 0x121820)
+    static let chrome = Color(light: 0xF0F3F7, dark: 0x19212C)
     static let hairline = Color.primary.opacity(0.1)
     /// 设置页：底色退后，卡片浮在上面
-    static let settingsCanvas = Color(light: 0xF5F5F7, dark: 0x131315)
-    static let settingsSidebar = Color(light: 0xEDEDF0, dark: 0x1C1C1E)
-    static let card = Color(light: 0xFFFFFF, dark: 0x242426)
+    static let settingsCanvas = Color(light: 0xF5F7FA, dark: 0x121820)
+    static let settingsSidebar = chrome
+    static let card = Color(light: 0xFFFFFF, dark: 0x1B2531)
 
-    static let titleFont = Font.system(size: 26, weight: .bold)
+    static let titleFont = Font.system(size: 28, weight: .semibold)
     /// 转写稿和纪要的正文
     static let readingFont = Font.system(size: 15)
     static let readingLineSpacing: CGFloat = 5
@@ -50,7 +53,7 @@ enum Theme {
         /// 分段控件里的滑块、设置侧栏图标
         static let small: CGFloat = 5
         /// 悬浮字幕窗、会议提醒这类浮在桌面上的小窗
-        static let panel: CGFloat = 12
+        static let panel: CGFloat = 16
         /// 悬浮窗收起成一条时
         static let panelCollapsed: CGFloat = 14
     }
@@ -95,7 +98,7 @@ struct HUDPanel: ViewModifier {
     func body(content: Content) -> some View {
         content
             .foregroundStyle(.white)
-            .background(Color(white: 0.11))
+            .background(Color(hex: 0x121C2A))
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
             .environment(\.colorScheme, .dark)
@@ -122,6 +125,7 @@ struct IconButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(help)
+        .accessibilityLabel(help)
     }
 }
 

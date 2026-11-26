@@ -23,3 +23,5 @@ Swift 包版本记录在 `Package.resolved`；sherpa-onnx 版本记录在 `Scrip
 许可文件的下载版本和来源记录在 [许可来源说明](docs/licenses/README.md)。升级依赖时应同步核对和更新这些文件。
 
 识别模型在运行时另行下载，不随本仓库或当前安装包分发，其许可应以对应模型发布页及随附文件为准。下载包及应用资源中包含本索引和许可文本；本索引不能替代那些许可文件。
+
+实时翻译可连接用户安装的本机 Ollama，并使用腾讯发布的 [HY-MT1.5-1.8B-GGUF](https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF)。Ollama 与翻译模型均不随应用分发，许可及使用条件以各自发布页为准。新增英文识别模型来自 [sherpa-onnx English Zipformer](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26)。

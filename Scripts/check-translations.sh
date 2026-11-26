@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 xcodebuild -project App/Moting.xcodeproj -scheme Moting -configuration Debug -derivedDataPath .build/xcode \
-  SWIFT_EMIT_LOC_STRINGS=YES build >/dev/null 2>&1 || { echo "编译失败" >&2; exit 1; }
+  SWIFT_EMIT_LOC_STRINGS=YES CODE_SIGNING_ALLOWED=NO build >/dev/null 2>&1 || { echo "编译失败" >&2; exit 1; }
 python3 - <<'PY'
 import glob, json, re, sys
 keys = set()
