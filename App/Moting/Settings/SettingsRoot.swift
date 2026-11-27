@@ -46,7 +46,7 @@ struct SettingsRoot: View {
                     case "models": ModelsPane(live: live, env: env, downloads: downloads)
                     case "translation": TranslationPane(translation: live.translation, live: live)
                     case "ollama": OllamaPane(service: env.ollama, translation: live.translation)
-                    case "summary": SummaryPane(model: processing.summary)
+                    case "summary": SummaryPane(model: processing.summary, ollama: env.ollama)
                     case "voice": VoicePane(env: env, downloads: downloads)
                     case "storage": StoragePane(env: env, live: live)
                     case "download": DownloadPane(env: env)

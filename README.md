@@ -121,6 +121,16 @@ xcodebuild -project App/Moting.xcodeproj -scheme Moting \
 
 这不是零延迟同传：语音识别、上下文、句尾修正和模型冷启动都会影响延迟。实测与复现方式见 [实时翻译说明](docs/live-translation.md)。
 
+### 下载本机纪要模型
+
+在“设置 → AI 纪要”选择“本机 Ollama”，可在“下载本机模型”中下载推荐的 `qwen3:4b-instruct`（约 2.5 GB），也可手动填写其他 Ollama 模型名称。需要先安装 Ollama；点击下载后，Moting 会按需启动本机服务，并显示进度、取消和错误提示。
+
+下载只保存模型文件，不会加载模型或更改当前纪要模型。完成后点击“用于纪要”切换，再回到会议生成纪要。下载由 Ollama 管理，取消后可以重试；关闭设置不会中断下载，退出 Moting 会取消下载并停止由它启动的 Ollama 服务。
+
+若提示“Ollama 拒绝了模型下载地址”，请检查代理工具或 DNS 配置；使用 Fake-IP 的网络可能触发 Ollama 的下载地址校验。
+
+本机 Ollama 纪要通过原生接口为每次请求设置 16K token 上下文，并为输出设置 4K token 上限；长转写稿会分段总结后合并，单条超长发言也会切开。无需重新下载模型或修改 Ollama 的全局上下文配置。
+
 ### 安装到本机
 
 如需安装 Release 版，可在配置好签名后，从仓库根目录运行 `./Scripts/install-app.sh`。该脚本会替换 `/Applications/Moting.app` 并打开应用；检测到正在录音时会停止安装。

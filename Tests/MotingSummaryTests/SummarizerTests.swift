@@ -96,6 +96,18 @@ private let segments = [seg(.mic, 5, "测试环境谁来搭？"), seg(.system, 9
     #expect(chat.prompts.isEmpty)
 }
 
+@Test func aSingleLongUtteranceIsSplitWithoutDroppingText() async throws {
+    let text = String(repeating: "接口文档周三定稿，周五发布。", count: 600)
+    let chunks = Summarizer.chunk([text], limit: 6_000)
+    #expect(chunks.count == 2)
+    #expect(chunks.allSatisfy { $0.count <= 6_000 })
+    #expect(chunks.joined() == text)
+    let chat = FakeChat([validReply, validReply, validReply])
+    _ = try await Summarizer(chat: chat, contextChars: 6_000)
+        .summarize(meeting: meeting, segments: [seg(.mic, 0, text)], marks: [], names: [:])
+    #expect(chat.prompts.count == 3, "超长单句也应先分段再汇总")
+}
+
 @Test func mergingManyPartsStaysWithinContextLimit() async throws {
     // 回归：分段很多时，汇总请求把所有分段纪要一次发出，超出小上下文模型（本机 Ollama）的上限
     let many = (0..<600).map { seg(.mic, Double($0) * 10, String(repeating: "很长的发言内容", count: 5)) }

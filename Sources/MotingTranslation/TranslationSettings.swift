@@ -31,6 +31,7 @@ public enum TranslationError: LocalizedError {
     case missingModel
     case invalidResponse
     case emptyResponse
+    case modelDownload(String)
 
     public var errorDescription: String? {
         switch self {
@@ -39,6 +40,15 @@ public enum TranslationError: LocalizedError {
         case .missingModel: L("尚未安装翻译模型，请先在 Ollama 下载设置中的模型。")
         case .invalidResponse: L("翻译服务返回了无效数据，请检查服务地址。")
         case .emptyResponse: L("翻译模型没有返回文字，请重试。")
+        case .modelDownload(let message): Self.downloadMessage(message)
         }
+    }
+
+    private static func downloadMessage(_ message: String) -> String {
+        if message.contains("redirect target not allowed") {
+            return L("Ollama 拒绝了模型下载地址，请检查网络代理或 DNS 设置后重试。")
+        }
+        let reason = message.replacingOccurrences(of: #"https?://[^\s"<>]+"#, with: "[URL]", options: .regularExpression)
+        return L("模型下载失败：\(String(reason.prefix(300)))")
     }
 }

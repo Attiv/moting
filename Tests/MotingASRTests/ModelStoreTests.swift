@@ -13,8 +13,8 @@ private final class Sandbox {
     deinit { try? FileManager.default.removeItem(at: root) }
 
     /// 在镜像里放文件，返回对应的 ModelFile
-    func publish(_ mirror: URL, repo: String, name: String, content: String) throws -> ModelFile {
-        let dir = mirror.appendingPathComponent(repo).appendingPathComponent("resolve/main")
+    func publish(_ mirror: URL, repo: String, revision: String = "main", name: String, content: String) throws -> ModelFile {
+        let dir = mirror.appendingPathComponent(repo).appendingPathComponent("resolve/\(revision)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let data = Data(content.utf8)
         try data.write(to: dir.appendingPathComponent(name))
@@ -55,6 +55,35 @@ private final class ProgressLog: @unchecked Sendable {
     let store = ModelStore(root: s.models, mirrors: [s.mirrorA, s.mirrorB])
     try await store.install(model([f])) { _ in }
     #expect(store.isInstalled(model([f])))
+}
+
+@Test func installsPinnedRevisionWhenMainHasChanged() async throws {
+    let s = Sandbox()
+    let f = try s.publish(s.mirrorA, repo: "org/test", revision: "verified", name: "a.onnx", content: "verified")
+    _ = try s.publish(s.mirrorA, repo: "org/test", name: "a.onnx", content: "changed upstream")
+    let m = AuxModel(id: "pinned", displayName: "测试",
+                     source: .huggingFace(repo: "org/test", revision: "verified"), files: [f])
+    let store = ModelStore(root: s.models, mirrors: [s.mirrorA])
+
+    try await store.install(m) { _ in }
+
+    #expect(store.isInstalled(m))
+    #expect(try ModelStore.sha256(of: store.directory(for: m).appendingPathComponent(f.name)) == f.sha256)
+}
+
+@Test(arguments: [false, true])
+func failedInstallDescribesFileAndReason(checksumMismatch: Bool) async throws {
+    let s = Sandbox()
+    var f = try s.publish(s.mirrorA, repo: "org/test", name: "a.onnx", content: "aaaa")
+    f.sha256 = String(repeating: "0", count: 64)
+    let store = ModelStore(root: s.models, mirrors: [checksumMismatch ? s.mirrorA : s.mirrorB])
+    do {
+        try await store.install(model([f])) { _ in }
+        Issue.record("安装应失败")
+    } catch {
+        #expect(error.localizedDescription.contains(f.name))
+        #expect(error.localizedDescription.contains(checksumMismatch ? "校验" : "下载"))
+    }
 }
 
 @Test func checksumMismatchRemovesFile() async throws {

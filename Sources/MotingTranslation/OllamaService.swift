@@ -10,13 +10,30 @@ public final class OllamaService: ObservableObject {
         case failed(String)
     }
 
+    public struct ModelDownload: Equatable, Sendable {
+        public enum Status: Equatable, Sendable {
+            case downloading, installed, cancelled
+            case failed(String)
+        }
+
+        public let model: String
+        public let baseURL: String
+        public var completed: Int64 = 0
+        public var total: Int64 = 0
+        public var status: Status = .downloading
+    }
+
     @Published public private(set) var status: Status = .unknown
     @Published public private(set) var isBusy = false
     @Published public private(set) var managedURL: URL?
+    @Published public private(set) var modelDownload: ModelDownload?
     public var canStop: Bool { process?.isRunning == true }
+    public var isDownloading: Bool { modelDownload?.status == .downloading }
 
     private let executable: URL?
     private let session: URLSession
+    private let downloadSession: URLSession
+    private var downloadTask: Task<Void, Error>?
     private var process: Process?
     private var revision = 0
 
@@ -28,12 +45,19 @@ public final class OllamaService: ObservableObject {
         self.executable = executable
         configuration.urlCache = nil
         configuration.httpCookieStorage = nil
+        let downloadConfiguration = configuration.copy() as! URLSessionConfiguration
+        downloadConfiguration.timeoutIntervalForRequest = 60
+        downloadConfiguration.timeoutIntervalForResource = 6 * 3600
+        downloadSession = URLSession(configuration: downloadConfiguration, delegate: LocalRedirects(), delegateQueue: nil)
         configuration.timeoutIntervalForRequest = 1
         configuration.timeoutIntervalForResource = 2
         session = URLSession(configuration: configuration, delegate: LocalRedirects(), delegateQueue: nil)
     }
 
-    deinit { session.invalidateAndCancel() }
+    deinit {
+        session.invalidateAndCancel()
+        downloadSession.invalidateAndCancel()
+    }
 
     public func refresh(settings: TranslationSettings) async {
         guard !isBusy else { return }
@@ -115,6 +139,7 @@ public final class OllamaService: ObservableObject {
 
     public func stop() async {
         guard !isBusy, let process, process.isRunning else { return }
+        cancelModelDownload()
         isBusy = true
         revision += 1
         status = .stopping
@@ -135,7 +160,82 @@ public final class OllamaService: ObservableObject {
     /// App 退出时只收尾自己的服务，不动外部服务。
     public func shutdown() {
         revision += 1
+        cancelModelDownload()
         if let process, process.isRunning { process.terminate() }
+    }
+
+    public func downloadModel(_ name: String, baseURL: String) async {
+        guard downloadTask == nil else { return }
+        let model = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        modelDownload = ModelDownload(model: model, baseURL: baseURL)
+        let task = Task { try await self.pullModel(model, baseURL: baseURL) }
+        downloadTask = task
+        defer { downloadTask = nil }
+        do {
+            try await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: { task.cancel() }
+            try Task.checkCancellation()
+            modelDownload?.status = .installed
+        } catch {
+            if task.isCancelled || Task.isCancelled {
+                modelDownload?.status = .cancelled
+            } else {
+                modelDownload?.status = .failed(error.localizedDescription)
+            }
+        }
+    }
+
+    public func cancelModelDownload() { downloadTask?.cancel() }
+
+    private func pullModel(_ model: String, baseURL: String) async throws {
+        guard !model.isEmpty, !model.contains(where: \.isWhitespace) else {
+            throw TranslationError.modelDownload(L("请输入有效的模型名称。"))
+        }
+        guard let url = OllamaCommands.serverURL(for: baseURL) else {
+            throw TranslationError.modelDownload(L("仅支持本机 Ollama 地址，可使用 /v1 路径。"))
+        }
+        if !(await isReachable(url)) {
+            var settings = TranslationSettings()
+            settings.baseURL = url.absoluteString
+            await start(settings: settings)
+            try Task.checkCancellation()
+            if case .failed(let message) = status { throw TranslationError.modelDownload(message) }
+            guard await isReachable(url) else {
+                throw TranslationError.modelDownload(L("无法连接此地址的 Ollama，请检查服务地址。"))
+            }
+        }
+        try Task.checkCancellation()
+        var request = URLRequest(url: url.appendingPathComponent("api/pull"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["model": model, "stream": true])
+        let (bytes, response) = try await downloadSession.bytes(for: request)
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(code) else {
+            throw TranslationError.modelDownload(L("Ollama 返回 HTTP \(code)，请检查服务地址后重试。"))
+        }
+        struct Event: Decodable {
+            let status: String?
+            let error: String?
+            let digest: String?
+            let total: Int64?
+            let completed: Int64?
+        }
+        var layers: [String: (completed: Int64, total: Int64)] = [:]
+        for try await line in bytes.lines where !line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            try Task.checkCancellation()
+            let event = try JSONDecoder().decode(Event.self, from: Data(line.utf8))
+            if let error = event.error { throw TranslationError.modelDownload(error) }
+            if let digest = event.digest, let total = event.total, total > 0 {
+                let completed = min(max(event.completed ?? layers[digest]?.completed ?? 0, 0), total)
+                layers[digest] = (completed, total)
+                modelDownload?.completed = layers.values.reduce(0) { $0 + $1.completed }
+                modelDownload?.total = layers.values.reduce(0) { $0 + $1.total }
+            }
+            if event.status == "success" { return }
+        }
+        throw TranslationError.modelDownload(L("下载未完成，请重试。"))
     }
 
     private func isReachable(_ url: URL?) async -> Bool {

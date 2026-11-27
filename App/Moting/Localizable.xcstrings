@@ -2481,12 +2481,32 @@
         }
       }
     },
+    "模型「%@」是翻译专用模型，不适合生成纪要。请在「设置 → AI 纪要」选择通用对话模型。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model “%@” is designed for translation and is not suitable for meeting summaries. Choose a general chat model in Settings → AI Summary."
+          }
+        }
+      }
+    },
     "模型下载失败：%@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't download the model: %@"
+          }
+        }
+      }
+    },
+    "模型下载失败：%@。请检查网络或代理设置后重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't download the model file: %@. Check your network or proxy settings and try again."
           }
         }
       }
@@ -2507,6 +2527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Models stay on this Mac, so recognition works without internet."
+          }
+        }
+      }
+    },
+    "模型文件校验失败：%@。下载内容与预期不一致，请重试或更新应用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model file verification failed: %@. The download doesn't match the expected file. Try again or update the app."
           }
         }
       }
@@ -4887,6 +4917,216 @@
           "stringUnit": {
             "state": "translated",
             "value": "Commands are unavailable for this address. Set a local HTTP address without a path prefix in Live Translation."
+          }
+        }
+      }
+    },
+    "下载本机模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Local Models"
+          }
+        }
+      }
+    },
+    "推荐 Qwen3 4B Instruct（约 2.5 GB），用于生成中文纪要。也可以输入其他 Ollama 模型名称。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended: Qwen3 4B Instruct (about 2.5 GB) for Chinese meeting summaries. You can also enter another Ollama model name."
+          }
+        }
+      }
+    },
+    "下载模型名称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model name to download"
+          }
+        }
+      }
+    },
+    "下载模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download Model"
+          }
+        }
+      }
+    },
+    "仅支持本机 Ollama 地址，可使用 /v1 路径。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a local Ollama address, optionally ending in /v1."
+          }
+        }
+      }
+    },
+    "点击下载会按需启动 Ollama，仅保存模型文件；不会加载模型或自动切换当前纪要模型。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading starts Ollama if needed and saves the model files. It does not load the model or change your selected summary model."
+          }
+        }
+      }
+    },
+    "正在下载并校验：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading and verifying: %@"
+          }
+        }
+      }
+    },
+    "模型下载进度": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model download progress"
+          }
+        }
+      }
+    },
+    "%@ / %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@"
+          }
+        }
+      }
+    },
+    "正在准备下载…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing download…"
+          }
+        }
+      }
+    },
+    "取消下载": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel Download"
+          }
+        }
+      }
+    },
+    "已下载：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded: %@"
+          }
+        }
+      }
+    },
+    "当前纪要模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Summary Model"
+          }
+        }
+      }
+    },
+    "用于纪要": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use for Summaries"
+          }
+        }
+      }
+    },
+    "服务地址已变化，请切回下载时的地址后使用该模型。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server address has changed. Switch back to the download server to use this model."
+          }
+        }
+      }
+    },
+    "下载已取消，可点击「下载模型」重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download cancelled. Click Download Model to try again."
+          }
+        }
+      }
+    },
+    "请输入有效的模型名称。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid model name."
+          }
+        }
+      }
+    },
+    "无法连接此地址的 Ollama，请检查服务地址。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot connect to Ollama at this address. Check the server address."
+          }
+        }
+      }
+    },
+    "Ollama 返回 HTTP %lld，请检查服务地址后重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama returned HTTP %lld. Check the server address and try again."
+          }
+        }
+      }
+    },
+    "下载未完成，请重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download did not finish. Try again."
+          }
+        }
+      }
+    },
+    "Ollama 拒绝了模型下载地址，请检查网络代理或 DNS 设置后重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ollama rejected the model download address. Check your network proxy or DNS settings and try again."
           }
         }
       }

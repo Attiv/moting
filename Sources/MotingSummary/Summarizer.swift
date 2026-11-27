@@ -105,15 +105,22 @@ public struct Summarizer: Sendable {
         throw SummaryError.unparseable(raw: last)
     }
 
-    /// 按行切段，每段字数不超过 limit（单行超长时单独成段）
+    /// 按行切段，每段字数不超过 limit，单行超长时也切开。
     static func chunk(_ lines: [String], limit: Int) -> [String] {
+        let limit = max(limit, 1)
         var out: [String] = [], cur = ""
-        for l in lines {
-            if !cur.isEmpty && cur.count + l.count + 1 > limit {
-                out.append(cur)
-                cur = ""
-            }
-            cur += cur.isEmpty ? l : "\n" + l
+        for line in lines {
+            var remaining = line[...]
+            repeat {
+                let end = remaining.index(remaining.startIndex, offsetBy: limit, limitedBy: remaining.endIndex) ?? remaining.endIndex
+                let l = String(remaining[..<end])
+                remaining = remaining[end...]
+                if !cur.isEmpty && cur.count + l.count + 1 > limit {
+                    out.append(cur)
+                    cur = ""
+                }
+                cur += cur.isEmpty ? l : "\n" + l
+            } while !remaining.isEmpty
         }
         if !cur.isEmpty { out.append(cur) }
         return out

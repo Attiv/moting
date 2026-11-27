@@ -1,11 +1,13 @@
 import MotingCore
 import MotingSummary
+import MotingTranslation
 import SwiftUI
 
 /// 设置·AI 纪要：选服务（DeepSeek、通义千问、Kimi、智谱、豆包、OpenAI、本机 Ollama、自定义）、
 /// API Key（按服务分别存钥匙串）、模型、是否自动生成；醒目说明会发送什么
 struct SummaryPane: View {
     @ObservedObject var model: SummaryModel
+    let ollama: OllamaService
     @AppStorage(SummaryModel.autoKey) private var auto = false
     @State private var keyText = ""
     @State private var editingKey = false
@@ -34,6 +36,10 @@ struct SummaryPane: View {
                 }
                 Divider().padding(.leading, 14)
                 checkRow
+            }
+            if service.id == "ollama" {
+                OllamaModelDownloadView(service: ollama, baseURL: service.baseURL,
+                                        selectedModel: $model.service.model, refreshModels: check)
             }
             Text("什么时候生成").font(.headline).padding(.top, 22).padding(.bottom, 8)
             PaneCard {

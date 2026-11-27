@@ -91,6 +91,7 @@ public struct SummaryService: Codable, Equatable, Sendable {
 public enum SummaryError: LocalizedError, Equatable {
     case notConfigured
     case emptyTranscript
+    case translationOnlyModel(String)
     /// 模型两次都没有返回可用的 JSON；附上最后一次的原文
     case unparseable(raw: String)
     case http(status: Int, message: String)
@@ -100,6 +101,7 @@ public enum SummaryError: LocalizedError, Equatable {
         switch self {
         case .notConfigured: L("还没有配置 AI 纪要服务，请在设置里选择服务并填写 API Key。")
         case .emptyTranscript: L("这场会议还没有转写内容。")
+        case .translationOnlyModel(let model): L("模型「\(model)」是翻译专用模型，不适合生成纪要。请在「设置 → AI 纪要」选择通用对话模型。")
         case .unparseable: L("模型返回的内容无法解析，已保存原文。可以稍后重新生成。")
         case .http(let status, let message): "\(Self.describe(status))\(message.isEmpty ? "" : "（\(message)）")"
         case .network(let m): L("连不上纪要服务：\(m)")

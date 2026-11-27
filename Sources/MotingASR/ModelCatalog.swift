@@ -20,8 +20,8 @@ public struct ModelFile: Sendable, Equatable {
 
 /// 模型从哪里下载
 public enum ModelSource: Sendable, Equatable {
-    /// HuggingFace 仓库，逐文件下载，可回退镜像
-    case huggingFace(repo: String)
+    /// HuggingFace 仓库，逐文件下载，可回退镜像；revision 可固定已校验的版本
+    case huggingFace(repo: String, revision: String = "main")
     /// 直链：文件地址为 baseURL/<文件名>
     case direct(baseURL: URL)
     /// GitHub 发布页的 tar.bz2：整包校验后只解出 files 中的文件（包内路径为 stripPrefix/<文件名>）

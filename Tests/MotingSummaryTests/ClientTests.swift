@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import MotingCore
 @testable import MotingSummary
 
 /// 拦截请求、按设定回复的 URLProtocol
@@ -50,6 +51,8 @@ private func client() -> OpenAICompatibleClient {
         #expect(req.value(forHTTPHeaderField: "Authorization") == "Bearer sk-secret-123")
         let body = try JSONSerialization.jsonObject(with: try #require(StubProtocol.lastBody)) as! [String: Any]
         #expect(body["model"] as? String == "deepseek-flash")
+        #expect(body["max_tokens"] as? Int == 8_192)
+        #expect(body["options"] == nil && body["format"] == nil, "云端继续使用 OpenAI 兼容参数")
         #expect((body["response_format"] as? [String: String])?["type"] == "json_object")
         #expect((body["messages"] as? [[String: String]])?.map { $0["role"]! } == ["system", "user"])
     }
@@ -107,14 +110,66 @@ private func client() -> OpenAICompatibleClient {
 }
 
 extension ClientTests {
-    @Test func localServiceWithoutKeySendsNoAuthorization() async throws {
-        StubProtocol.handler = { _ in (200, #"{"choices":[{"message":{"content":"{}"}}]}"#) }
+    @Test func translationOnlyModelIsRejectedBeforeSendingTranscript() async throws {
+        StubProtocol.lastRequest = nil
+        StubProtocol.handler = { _ in (200, #"{"choices":[{"message":{"content":"{\"translations\":[]}"}}]}"#) }
         let cfg = URLSessionConfiguration.ephemeral
         cfg.protocolClasses = [StubProtocol.self]
-        _ = try await OpenAICompatibleClient(service: SummaryService.preset("ollama")!, apiKey: "", sessionConfiguration: cfg)
+        var service = SummaryService.preset("ollama")!
+        service.model = "hf.co/tencent/HY-MT1.5-1.8B-GGUF:Q8_0"
+        let chat = OpenAICompatibleClient(service: service, apiKey: "", sessionConfiguration: cfg)
+        let meeting = Meeting(id: UUID(), title: "合成测试会议", startedAt: Date(), endedAt: nil, status: .done)
+        let segment = TranscriptSegment(versionID: UUID(), channel: .mic, start: 0, end: 2, text: "周五前完成接口文档。")
+
+        do {
+            _ = try await Summarizer(chat: chat, contextChars: 6_000)
+                .summarize(meeting: meeting, segments: [segment], marks: [], names: [:])
+            Issue.record("翻译专用模型不应生成纪要")
+        } catch {
+            #expect(error.localizedDescription.contains("翻译专用"))
+        }
+        #expect(StubProtocol.lastRequest == nil, "应在发送转写内容前说明模型不兼容")
+    }
+
+    @Test func localServiceWithoutKeySendsNoAuthorization() async throws {
+        StubProtocol.handler = { req in
+            let body = (try? JSONSerialization.jsonObject(with: req.httpBody ?? Data())) as? [String: Any]
+            let options = body?["options"] as? [String: Any]
+            guard let context = options?["num_ctx"] as? Int, context > 4_219 else {
+                return (400, #"{"error":{"message":"request (4219 tokens) exceeds the available context size (4096 tokens), try increasing it"}}"#)
+            }
+            return (200, #"{"message":{"content":"{\"overview\":\"已完成\"}"},"done":true}"#)
+        }
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.protocolClasses = [StubProtocol.self]
+        let reply = try await OpenAICompatibleClient(service: SummaryService.preset("ollama")!, apiKey: "", sessionConfiguration: cfg)
             .complete(system: "s json", user: "u")
+        #expect(try SummaryParser.parse(reply).overview == "已完成")
         #expect(StubProtocol.lastRequest?.value(forHTTPHeaderField: "Authorization") == nil)
-        #expect(StubProtocol.lastRequest?.url?.absoluteString == "http://localhost:11434/v1/chat/completions")
+        #expect(StubProtocol.lastRequest?.url?.absoluteString == "http://localhost:11434/api/chat")
+        let data = try #require(StubProtocol.lastBody)
+        let body = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let options = try #require(body["options"] as? [String: Any])
+        #expect(options["num_ctx"] as? Int == 16_384)
+        #expect(options["num_predict"] as? Int == 4_096)
+        #expect(body["format"] as? String == "json")
+        #expect(body["truncate"] as? Bool == false, "不能静默丢弃超出窗口的会议内容")
+        #expect(body["max_tokens"] == nil)
+    }
+
+    @Test func ollamaErrorsKeepTheirReasonWithoutRetryingTheSameRequest() async throws {
+        nonisolated(unsafe) var calls = 0
+        StubProtocol.handler = { _ in
+            calls += 1
+            return (400, #"{"error":"request exceeds the available context size"}"#)
+        }
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.protocolClasses = [StubProtocol.self]
+        let chat = OpenAICompatibleClient(service: SummaryService.preset("ollama")!, apiKey: "", sessionConfiguration: cfg)
+        await #expect(throws: SummaryError.http(status: 400, message: "request exceeds the available context size")) {
+            _ = try await chat.complete(system: "s json", user: "u")
+        }
+        #expect(calls == 1)
     }
 
     @Test func retriesWithoutJSONModeWhenServiceRejectsIt() async throws {

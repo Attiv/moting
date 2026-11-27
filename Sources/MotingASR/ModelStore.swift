@@ -1,9 +1,19 @@
 import CryptoKit
 import Foundation
+import MotingCore
 
-public enum ModelStoreError: Error, Equatable {
+public enum ModelStoreError: LocalizedError, Equatable {
     case checksumMismatch(String)
     case allMirrorsFailed(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .checksumMismatch(let file):
+            L("模型文件校验失败：\(file)。下载内容与预期不一致，请重试或更新应用。")
+        case .allMirrorsFailed(let file):
+            L("模型下载失败：\(file)。请检查网络或代理设置后重试。")
+        }
+    }
 }
 
 /// 模型的下载、校验、删除。每个模型一个目录：root/<model-id>/
@@ -97,8 +107,8 @@ public final class ModelStore: @unchecked Sendable {
             let base = done
             let urls: [URL]
             switch m.source {
-            case .huggingFace(let repo):
-                urls = mirrors.map { $0.appendingPathComponent(repo).appendingPathComponent("resolve/main").appendingPathComponent(file.name) }
+            case .huggingFace(let repo, let revision):
+                urls = mirrors.map { $0.appendingPathComponent(repo).appendingPathComponent("resolve/\(revision)").appendingPathComponent(file.name) }
             case .direct(let baseURL):
                 urls = [baseURL.appendingPathComponent(file.name)]
             case .githubArchive:
