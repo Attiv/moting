@@ -10,7 +10,7 @@ public struct TranslatedCaption: Equatable, Sendable {
     public init() {}
 }
 
-/// 同一句只保留最新请求；推理串行进行，避免部分结果更新淹没本机模型。
+/// 每句提前翻译一次，定稿后再校正；推理串行进行，避免草稿改写淹没本机模型。
 @MainActor
 public final class LiveTranslation: ObservableObject {
     @Published public var settings: TranslationSettings {
@@ -109,6 +109,7 @@ public final class LiveTranslation: ObservableObject {
             if input.isFinal { captions[id]?.isComplete = true }
             return
         }
+        guard input.isFinal || completedSources[id] == nil else { return }
         if !pending.contains(id) { pending.append(id) }
         guard worker == nil else { return }
         let epoch = generation
@@ -121,7 +122,8 @@ public final class LiveTranslation: ObservableObject {
         self.translator = translator
         while !pending.isEmpty, generation == epoch, !Task.isCancelled {
             let id = pending.removeFirst()
-            guard let input = inputs[id], !input.stable.isEmpty else { continue }
+            guard let input = inputs[id], !input.stable.isEmpty,
+                  input.isFinal || completedSources[id] == nil else { continue }
             let source = input.isFinal ? input.text : input.stable
             if completedSources[id] == source {
                 captions[id]?.isComplete = input.isFinal
@@ -129,14 +131,17 @@ public final class LiveTranslation: ObservableObject {
             }
             let context = order.prefix(while: { $0 != id }).suffix(2).compactMap { inputs[$0]?.text }.joined(separator: "\n")
             var caption = captions[id] ?? TranslatedCaption()
+            // 校正先在后台生成，保留用户正在阅读的译文。
+            let streamsUpdates = caption.text.isEmpty
             caption.source = source; caption.isComplete = false; caption.isTranslating = true
             captions[id] = caption
             do {
                 let result = try await translator.translate(source, context: context) { [weak self] text in
+                    guard streamsUpdates else { return }
                     await self?.update(id, text: text, source: source, epoch: epoch)
                 }
                 guard generation == epoch, !Task.isCancelled else { return }
-                guard inputs[id] != nil else { continue }
+                guard let latest = inputs[id], !latest.isFinal || latest.text == source else { continue }
                 captions[id]?.text = result
                 completedSources[id] = source
                 captions[id]?.isTranslating = false
@@ -154,7 +159,8 @@ public final class LiveTranslation: ObservableObject {
     }
 
     private func update(_ id: UUID, text: String, source: String, epoch: UUID) {
-        guard generation == epoch, inputs[id] != nil, captions[id]?.source == source else { return }
+        guard generation == epoch, let input = inputs[id], captions[id]?.source == source,
+              !input.isFinal || input.text == source else { return }
         captions[id]?.text = text
     }
 
